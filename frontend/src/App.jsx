@@ -69,6 +69,10 @@ export default function App() {
         summary={summary}
         dataSource={dataSource}
         health={health}
+        onEnterTab={(tabId) => {
+          setActiveTab(tabId);
+          setShowCover(false);
+        }}
         onEnterDashboard={() => {
           setActiveTab('dashboard');
           setShowCover(false);
