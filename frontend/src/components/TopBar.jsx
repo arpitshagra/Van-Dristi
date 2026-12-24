@@ -23,6 +23,7 @@ const NAV_ITEMS = [
 export default function TopBar({
   activeTab,
   setActiveTab,
+  onShowCover,
   aois,
   selectedAoiId,
   setSelectedAoiId,
@@ -35,7 +36,12 @@ export default function TopBar({
     <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/85 backdrop-blur-xl shadow-xs">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
         {/* Brand */}
-        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onShowCover}
+          title="Back to Cover Page"
+          className="flex items-center gap-3 text-left transition hover:opacity-85"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-md shadow-emerald-900/15">
             <Trees className="h-6 w-6 text-white" />
           </div>
@@ -52,7 +58,7 @@ export default function TopBar({
               Forest Intelligence That Thinks Ahead
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Navigation */}
         <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1">

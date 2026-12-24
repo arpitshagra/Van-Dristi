@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { api } from './api/client';
 import TopBar from './components/TopBar';
+import CoverPage from './components/CoverPage';
 import DashboardView from './components/DashboardView';
 import GeospatialMapView from './components/GeospatialMapView';
 import ChangeDetectionView from './components/ChangeDetectionView';
@@ -10,6 +11,7 @@ import HistoryView from './components/HistoryView';
 import InvestigationPanel from './components/InvestigationPanel';
 
 export default function App() {
+  const [showCover, setShowCover] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [health, setHealth] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -61,11 +63,30 @@ export default function App() {
     (a) => a.verification_status === 'CANDIDATE_PENDING_REVIEW'
   ).length;
 
+  if (showCover) {
+    return (
+      <CoverPage
+        summary={summary}
+        dataSource={dataSource}
+        health={health}
+        onEnterDashboard={() => {
+          setActiveTab('dashboard');
+          setShowCover(false);
+        }}
+        onEnterMap={() => {
+          setActiveTab('map');
+          setShowCover(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f4f8f6] text-slate-900">
       <TopBar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        onShowCover={() => setShowCover(true)}
         aois={aois}
         selectedAoiId={selectedAoiId}
         setSelectedAoiId={setSelectedAoiId}
