@@ -95,6 +95,7 @@ export default function ChangeDetectionView({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {/* Configuration Form */}
       <form
+        data-tour="detect-form"
         onSubmit={handleRun}
         className="space-y-4 rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs backdrop-blur-md"
       >
@@ -317,7 +318,7 @@ export default function ChangeDetectionView({
       </form>
 
       {/* Output, Scene Discovery & Visual Evidence */}
-      <div className="space-y-4 lg:col-span-2">
+      <div data-tour="detect-output" className="space-y-4 lg:col-span-2">
         {scenes.length > 0 && (
           <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700">

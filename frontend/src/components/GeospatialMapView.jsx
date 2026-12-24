@@ -139,7 +139,10 @@ export default function GeospatialMapView({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
       {/* Left Layer & AOI Control Panel */}
-      <div className="space-y-4 rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-xs backdrop-blur-md">
+      <div
+        data-tour="map-controls"
+        className="space-y-4 rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-xs backdrop-blur-md"
+      >
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <Layers className="h-4 w-4 text-emerald-600" />
@@ -313,6 +316,7 @@ export default function GeospatialMapView({
 
       {/* Interactive Leaflet Map */}
       <div
+        data-tour="map-canvas"
         className={`relative h-[680px] overflow-hidden rounded-2xl border border-emerald-900/15 bg-slate-100 shadow-sm lg:col-span-3 ${
           drawMode ? 'cursor-crosshair' : ''
         }`}

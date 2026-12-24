@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Trees,
   Satellite,
@@ -12,120 +12,297 @@ import {
   Sliders,
   BellRing,
   History,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  MousePointerClick,
-  FileInput,
-  BarChart3,
+  Info,
+  Layers,
+  MapPin,
+  GitCompare,
 } from 'lucide-react';
 
-const WALKTHROUGH_STEPS = [
+const GUIDE_SECTIONS = [
   {
-    id: 'dashboard',
-    stepNum: 1,
-    tabLabel: 'Dashboard',
-    title: 'Forest Intelligence Dashboard',
+    num: '01',
+    name: 'Dashboard',
+    subtitle: 'Operational Forest Intelligence Overview',
     icon: LayoutDashboard,
-    badge: 'Operational Overview',
-    whatItDoes:
-      'Aggregates monitored forest area, candidate disturbance alerts, estimated affected hectares, high-priority anomalies, and Forest DNA / Anomaly Hunter charts.',
-    howToInteract:
-      'Switch Areas of Interest (AOIs) from the top bar or click any row in Top Priority Candidate Detections to launch the Investigation Panel.',
-    inputRequired: 'Selected AOI from the top selector (or global view across all AOIs).',
-    outputInsight:
-      'Real-time KPIs, Spatial Signature & Priority breakdowns, and ranked candidate alerts.',
+    purpose:
+      'Provides a unified command view of monitored forest ranges so analysts can immediately assess canopy risk, active candidate alerts, and overall ML triage status.',
+    instruction:
+      'Click on Dashboard in the top navigation bar (or "Enter Intelligence Dashboard" above) to inspect live monitoring metrics across all Areas of Interest.',
+    whatYouCanDo:
+      'Switch between Areas of Interest from the top bar, review Spatial Signature and Priority distributions, and click any row in Top Priority Candidate Detections to open the Investigation Panel.',
+    outputs:
+      'Monitored Forest Area (ha), Candidate Alerts count, Estimated Affected Area (ha), High-Priority Anomalies, and ranked detection records.',
+    previewType: 'dashboard',
   },
   {
-    id: 'map',
-    stepNum: 2,
-    tabLabel: 'Geospatial Map',
-    title: 'Interactive Map & Custom AOI Drawing',
+    num: '02',
+    name: 'Geospatial Map',
+    subtitle: 'Interactive Satellite & Custom AOI Canvas',
     icon: MapIcon,
-    badge: 'Leaflet + GeoJSON + Rasters',
-    whatItDoes:
-      'Renders Esri Satellite & Light Vector basemaps with AOI boundaries, priority-coded disturbance polygons, alert markers, and ΔNDVI / Change Mask overlays.',
-    howToInteract:
-      'Toggle geospatial layers, click any polygon to investigate, or click "Draw Polygon" to place vertices on the map and save your own custom forest AOI.',
-    inputRequired: 'Layer toggles, AOI selection, or 3+ map clicks with an AOI name to save a custom boundary.',
-    outputInsight:
-      'Georeferenced disturbance footprints and custom monitoring boundaries stored in the database.',
+    purpose:
+      'Transforms spectral detections into georeferenced spatial footprints so teams can see exactly where canopy loss is occurring relative to forest boundaries and terrain.',
+    instruction:
+      'Click on Geospatial Map in the top navigation bar to visualize forest disturbance candidates across your selected Area of Interest.',
+    whatYouCanDo:
+      'Switch between Esri Satellite and Light Vector basemaps, toggle AOI Boundaries, Disturbance Polygons, Alert Centroid Markers, ΔNDVI Heatmap, and Vegetation Change Mask layers, or click "Draw Polygon" to define and save a custom forest AOI.',
+    outputs:
+      'Color-coded priority polygons, interactive centroid popups, custom saved AOI boundaries, and direct click-through to the Investigation Panel.',
+    previewType: 'map',
   },
   {
-    id: 'detect',
-    stepNum: 3,
-    tabLabel: 'Change Detection',
-    title: 'Sentinel-2 L2A Change Pipeline',
+    num: '03',
+    name: 'Change Detection',
+    subtitle: 'Sentinel-2 Level-2A Multi-Temporal Pipeline',
     icon: Sliders,
-    badge: 'LIVE STAC & DEMO Mode',
-    whatItDoes:
-      'Fetches Sentinel-2 L2A bands (B02–B12 + SCL) via Element84 STAC COGs (or DEMO GeoTIFFs), masks clouds/shadows, and computes ΔNDVI, ΔNDMI, and ΔNBR.',
-    howToInteract:
-      'Toggle "Use Live Element84 STAC", set T1/T2 dates, tune cloud cover and spectral thresholds, click "Check Scenes" to preview imagery, then "Run Detection".',
-    inputRequired: 'Target AOI, Baseline (T1) & Target (T2) dates, max cloud %, and ΔNDVI/ΔNDMI/ΔNBR sliders.',
-    outputInsight:
-      'Discovered Sentinel-2 scene IDs, extracted disturbance polygons, and T1/T2 RGB + ΔNDVI + Change Mask evidence.',
+    purpose:
+      'Automates cloud-masked satellite differencing between two observation dates to isolate genuine vegetation loss from seasonal noise or cloud cover.',
+    instruction:
+      'Click on Change Detection in the top navigation bar to configure observation dates, spectral thresholds, and run a new satellite analysis.',
+    whatYouCanDo:
+      'Toggle between Live Element84 STAC (real Sentinel-2 L2A COGs) and DEMO mode, select Baseline (T1) and Target (T2) dates, tune Max Cloud Cover (%), ΔNDVI, ΔNDMI, ΔNBR, and Minimum Patch Area (ha) sliders, preview scenes via "Check Scenes", and click "Run Detection".',
+    outputs:
+      'Discovered Sentinel-2 scene IDs, cloud coverage percentages, vectorized disturbance patches, and four visual evidence layers (T1 RGB, T2 RGB, ΔNDVI Heatmap, Change Mask).',
+    previewType: 'detect',
   },
   {
-    id: 'dna',
-    stepNum: 4,
-    tabLabel: 'Forest DNA & ML',
-    title: 'Forest DNA & Anomaly Hunter',
+    num: '04',
+    name: 'Forest DNA & ML',
+    subtitle: 'Spatial Morphology & Anomaly Hunter',
     icon: Dna,
-    badge: 'DBSCAN + Isolation Forest + LOF',
-    whatItDoes:
-      'Computes UTM patch morphology (area, compactness, elongation, nearest-neighbor distance) with DBSCAN clustering, then scores anomalies via Isolation Forest and LOF.',
-    howToInteract:
-      'Explore the Isolation Forest vs. LOF scatter plot, review the 4 spatial signature cards (Clustered, Linear, Fragmented, Dispersed), and click any matrix row.',
-    inputRequired: 'Vectorized disturbance polygons generated from Sentinel-2 change detection runs.',
-    outputInsight:
-      'Spatial signature classification, DBSCAN cluster membership, and 0–100 composite anomaly priority score.',
+    purpose:
+      'Goes beyond pixel-level NDVI drops by characterizing the geometric shape and spatial clustering of each patch—helping distinguish illegal logging corridors or encroachment blocks from isolated natural clearings.',
+    instruction:
+      'Click on Forest DNA & ML in the top navigation bar to inspect DBSCAN spatial signatures and Isolation Forest / LOF anomaly rankings.',
+    whatYouCanDo:
+      'Analyze the Isolation Forest vs. Local Outlier Factor (LOF) scatter plot, review the spatial taxonomy (Clustered, Linear, Fragmented, Dispersed), and click any row in the Forest DNA Feature Matrix to investigate that patch.',
+    outputs:
+      'Projected UTM patch area, compactness, elongation, nearest-neighbor distance, connectivity index, DBSCAN cluster ID, and composite 0–100 anomaly scores.',
+    previewType: 'dna',
   },
   {
-    id: 'alerts',
-    stepNum: 5,
-    tabLabel: 'Smart Alerts',
-    title: 'Smart Alerts & Investigation Panel',
+    num: '05',
+    name: 'Smart Alerts',
+    subtitle: 'Structured Triage & Field Verification Panel',
     icon: BellRing,
-    badge: 'Human-in-the-Loop Triage',
-    whatItDoes:
-      'Manages candidate disturbance alerts and opens a slide-over Investigation Panel with before/after imagery, spectral deltas, Forest DNA, and verification controls.',
-    howToInteract:
-      'Filter alerts by Priority, Spatial Signature, or Verification State; click any alert card to inspect evidence and submit ranger/analyst verification.',
-    inputRequired: 'Alert filters and verification status (Field Verified, Under Investigation, False Positive) + notes.',
-    outputInsight:
-      'Auditable verification history ensuring all satellite detections receive human confirmation.',
+    purpose:
+      'Converts raw ML detections into accountable, human-verified alerts so forest rangers and GIS analysts can confirm real deforestation and filter out false positives.',
+    instruction:
+      'Click on Smart Alerts in the top navigation bar to filter candidate alerts and open the slide-over Investigation Panel.',
+    whatYouCanDo:
+      'Filter alerts by Priority (CRITICAL, HIGH, MEDIUM, LOW), Spatial Signature, or Verification State; click any alert to inspect before/after imagery and spectral indices, then update its verification status and ranger notes.',
+    outputs:
+      'Structured alert IDs, coordinates, anomaly scores, and persistent human verification records (Field Verified Disturbance, Under Investigation, False Positive, or Pending Review).',
+    previewType: 'alerts',
   },
   {
-    id: 'history',
-    stepNum: 6,
-    tabLabel: 'History',
-    title: 'Monitoring History & Period Comparison',
+    num: '06',
+    name: 'History',
+    subtitle: 'Temporal Trajectory & Period Comparison',
     icon: History,
-    badge: 'Temporal Trajectory',
-    whatItDoes:
-      'Tracks candidate disturbance area across monitoring runs and compares any two observation periods side-by-side.',
-    howToInteract:
-      'Review the temporal disturbance area chart, select Run A and Run B from the dropdowns, and click "Compare".',
-    inputRequired: 'Two completed monitoring runs for comparison.',
-    outputInsight:
-      'Period-over-period delta in affected hectares, patch count, and mean NDVI shift.',
+    purpose:
+      'Enables longitudinal tracking of forest health so teams can measure whether disturbance activity is accelerating, stabilizing, or shifting across monitoring windows.',
+    instruction:
+      'Click on History in the top navigation bar to view temporal disturbance trends and compare any two completed monitoring runs.',
+    whatYouCanDo:
+      'Inspect the Temporal Disturbance & Canopy Trajectory area chart for the active AOI, select any two runs (Run A vs. Run B) from the dropdowns, and click "Compare".',
+    outputs:
+      'Period-over-period deltas in affected hectares, extracted patch counts, and mean NDVI shifts.',
+    previewType: 'history',
   },
 ];
+
+function SectionVisualPreview({ type }) {
+  if (type === 'dashboard') {
+    return (
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+          <span className="font-mono font-semibold text-emerald-700">VIEW // DASHBOARD</span>
+          <span>Live KPI & Chart Summary</span>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3">
+            <div className="text-[10px] text-slate-500">Monitored Forest</div>
+            <div className="mt-1 text-base font-bold text-slate-900">19,410 ha</div>
+          </div>
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3">
+            <div className="text-[10px] text-slate-500">High-Priority Anomalies</div>
+            <div className="mt-1 text-base font-bold text-rose-600">Isolation Forest + LOF</div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-end gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+          {[45, 80, 60, 35].map((h, i) => (
+            <div key={i} className="flex-1 space-y-1 text-center">
+              <div
+                className="mx-auto w-full rounded-t-md bg-gradient-to-t from-emerald-600 to-emerald-400"
+                style={{ height: `${h * 0.6}px` }}
+              />
+              <span className="block text-[9px] font-medium text-slate-500">
+                {['Clustered', 'Linear', 'Fragmented', 'Dispersed'][i]}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'map') {
+    return (
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+          <span className="font-mono font-semibold text-emerald-700">VIEW // GEOSPATIAL MAP</span>
+          <span className="inline-flex items-center gap-1">
+            <Layers className="h-3 w-3 text-emerald-600" /> Esri Satellite + Overlays
+          </span>
+        </div>
+        <div className="relative mt-4 h-44 overflow-hidden rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-[#edf6f2] to-teal-50 p-4">
+          <div className="h-full w-full rounded-lg border-2 border-dashed border-emerald-500/60 p-3">
+            <div className="flex items-center justify-between text-[10px] text-emerald-800">
+              <span className="font-semibold">AOI Boundary (GeoJSON)</span>
+              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-semibold text-emerald-700">
+                Draw Polygon Ready
+              </span>
+            </div>
+            <div className="mt-4 flex items-center gap-5 px-3">
+              <div className="h-10 w-14 rounded-md border border-rose-500 bg-rose-500/20" />
+              <div className="h-4 w-20 -rotate-12 rounded-sm border border-amber-500 bg-amber-500/25" />
+              <div className="h-7 w-7 rounded-full border border-emerald-600 bg-emerald-500/25" />
+            </div>
+          </div>
+          <div className="absolute bottom-2.5 right-3 rounded-md border border-slate-200 bg-white/90 px-2 py-1 text-[10px] font-medium text-slate-700 shadow-xs">
+            ΔNDVI Heatmap • Change Mask
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'detect') {
+    return (
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+          <span className="font-mono font-semibold text-emerald-700">PIPELINE // SENTINEL-2 L2A</span>
+          <span>Element84 STAC / Demo</span>
+        </div>
+        <div className="mt-4 grid grid-cols-4 gap-2 text-center text-[10px]">
+          {[
+            { label: 'T1 RGB', bg: 'from-emerald-200 to-emerald-400' },
+            { label: 'T2 RGB', bg: 'from-emerald-200 to-amber-300' },
+            { label: 'ΔNDVI', bg: 'from-rose-300 to-amber-200' },
+            { label: 'Mask', bg: 'from-rose-400 to-slate-200' },
+          ].map((tile) => (
+            <div key={tile.label} className="overflow-hidden rounded-lg border border-slate-200">
+              <div className={`h-16 bg-gradient-to-br ${tile.bg}`} />
+              <div className="bg-slate-50 py-1 font-medium text-slate-700">{tile.label}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[10px] text-slate-700">
+          <span>SCL Cloud Mask: ON</span>
+          <span>ΔNDVI ≤ -0.18</span>
+          <span>ΔNBR ≤ -0.15</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'dna') {
+    return (
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+          <span className="font-mono font-semibold text-emerald-700">ML ENGINE // FOREST DNA</span>
+          <span>DBSCAN + Isolation Forest + LOF</span>
+        </div>
+        <div className="mt-4 space-y-2 text-[11px]">
+          {[
+            { sig: 'Linear Corridor', meta: 'Elongation 4.2x • Compactness 0.31', score: '86.4' },
+            { sig: 'Clustered Block', meta: 'DBSCAN #0 • Density 3 patches/km²', score: '79.1' },
+            { sig: 'Fragmented Edge', meta: 'NN Dist 145 m • Connectivity 1.82', score: '64.8' },
+          ].map((row) => (
+            <div
+              key={row.sig}
+              className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2"
+            >
+              <div>
+                <div className="font-semibold text-slate-900">{row.sig}</div>
+                <div className="text-[10px] text-slate-500">{row.meta}</div>
+              </div>
+              <span className="rounded-md bg-amber-100 px-2 py-0.5 font-mono font-bold text-amber-800">
+                {row.score}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'alerts') {
+    return (
+      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+          <span className="font-mono font-semibold text-emerald-700">TRIAGE // SMART ALERTS</span>
+          <span>Human-in-the-Loop</span>
+        </div>
+        <div className="mt-4 space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-mono font-bold text-emerald-700">VD-2026-0001</span>
+            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+              CRITICAL
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
+            <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+            <span>11.68520, 76.24510 • Candidate Pending Review</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1 text-[10px]">
+            <div className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-medium text-emerald-800">
+              Field Verified Disturbance
+            </div>
+            <div className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-slate-600">
+              False Positive (Seasonal)
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-500">
+        <span className="font-mono font-semibold text-emerald-700">ANALYTICS // MONITORING HISTORY</span>
+        <span className="inline-flex items-center gap-1">
+          <GitCompare className="h-3 w-3 text-emerald-600" /> Period Comparison
+        </span>
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="text-[10px] text-slate-500">Run A (T1→T2)</div>
+          <div className="mt-1 font-mono font-bold text-slate-900">12.4 ha</div>
+        </div>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <div className="text-[10px] text-amber-700">Period Delta</div>
+          <div className="mt-1 font-mono font-bold text-amber-800">+3.2 ha</div>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div className="text-[10px] text-slate-500">Run B (T1→T2)</div>
+          <div className="mt-1 font-mono font-bold text-slate-900">15.6 ha</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function CoverPage({
   onEnterDashboard,
   onEnterMap,
-  onEnterTab,
   summary,
   dataSource,
   health,
 }) {
-  const [activeStep, setActiveStep] = useState(0);
   const isLive = (dataSource?.mode || health?.mode) === 'LIVE';
   const kpis = summary?.kpis;
-  const current = WALKTHROUGH_STEPS[activeStep];
-  const StepIcon = current.icon;
 
   const features = [
     {
@@ -153,16 +330,6 @@ export default function CoverPage({
       accent: 'text-cyan-600 bg-cyan-50 border-cyan-200/80',
     },
   ];
-
-  const handleOpenCurrentTab = () => {
-    if (onEnterTab) {
-      onEnterTab(current.id);
-    } else if (current.id === 'map') {
-      onEnterMap();
-    } else {
-      onEnterDashboard();
-    }
-  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f4f8f6] text-slate-900">
@@ -202,7 +369,7 @@ export default function CoverPage({
         </header>
 
         {/* Hero Section */}
-        <main className="my-auto py-10 space-y-12">
+        <main className="my-auto py-10 space-y-14">
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -285,177 +452,98 @@ export default function CoverPage({
             })}
           </div>
 
-          {/* Guided Website Walkthrough Section */}
+          {/* Long-Form Vertical Guided Website Walkthrough (Light CoverPage Theme) */}
           <section
-            aria-label="Guided Website Walkthrough"
-            className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-br from-[#071a13] via-[#0a2319] to-[#06140f] p-6 text-emerald-50 shadow-2xl sm:p-8"
+            aria-label="Explore VanDrishti — See How It Works"
+            className="border-t border-emerald-900/10 pt-14"
           >
-            {/* Ambient dark-forest glow */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl" />
-
-            {/* Section Header */}
-            <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-emerald-500/20 pb-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                  <Compass className="h-3.5 w-3.5" />
-                  <span>Guided Website Walkthrough</span>
-                </div>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                  Explore VanDrishti — See How It Works
-                </h2>
-                <p className="mt-1 text-xs text-emerald-200/70">
-                  Step through all 6 operational modules or jump directly into any live workspace view.
-                </p>
+            {/* Section Title */}
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
+                Guided Platform Documentation
               </div>
-
-              <button
-                onClick={onEnterDashboard}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-[#04100b] shadow-lg shadow-emerald-950/50 transition hover:bg-emerald-400"
-              >
-                <span>Start Exploring</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                Explore VanDrishti — See How It Works
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                Follow this end-to-end guide to understand how each module in VanDrishti
+                processes Sentinel-2 satellite observations, characterizes spatial disturbance
+                patterns, and supports human-verified forest protection.
+              </p>
             </div>
 
-            {/* Step Selector Pills */}
-            <div className="relative mt-5 flex flex-wrap gap-2">
-              {WALKTHROUGH_STEPS.map((s, idx) => {
-                const Icon = s.icon;
-                const isActive = idx === activeStep;
+            {/* Continuous Vertical Alternating Sections */}
+            <div className="mt-12 divide-y divide-emerald-900/10">
+              {GUIDE_SECTIONS.map((sec, idx) => {
+                const Icon = sec.icon;
+                const isReversed = idx % 2 === 1;
                 return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setActiveStep(idx)}
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
-                      isActive
-                        ? 'border-emerald-400/60 bg-emerald-500/20 text-white shadow-sm ring-1 ring-emerald-400/30'
-                        : 'border-emerald-500/15 bg-white/5 text-emerald-100/70 hover:border-emerald-400/35 hover:bg-white/10 hover:text-white'
-                    }`}
+                  <div
+                    key={sec.num}
+                    className="grid grid-cols-1 items-center gap-8 py-10 first:pt-2 last:pb-2 lg:grid-cols-12"
                   >
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                        isActive
-                          ? 'bg-emerald-400 text-[#04100b]'
-                          : 'bg-emerald-500/20 text-emerald-300'
+                    {/* Text Column */}
+                    <div
+                      className={`space-y-4 lg:col-span-6 ${
+                        isReversed ? 'lg:order-2' : 'lg:order-1'
                       }`}
                     >
-                      {s.stepNum}
-                    </span>
-                    <Icon className="h-3.5 w-3.5 text-emerald-300" />
-                    <span>{s.tabLabel}</span>
-                  </button>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700">
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                            Module {sec.num} • {sec.subtitle}
+                          </div>
+                          <h3 className="text-xl font-bold text-slate-900">{sec.name}</h3>
+                        </div>
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-slate-700">
+                        {sec.purpose}
+                      </p>
+
+                      <div className="border-l-2 border-emerald-600/70 pl-4 text-xs leading-relaxed text-slate-700">
+                        <span className="font-semibold text-slate-900">How to access: </span>
+                        {sec.instruction}
+                      </div>
+
+                      <div className="space-y-2 text-xs leading-relaxed text-slate-600">
+                        <p>
+                          <strong className="text-emerald-800">What you can do: </strong>
+                          {sec.whatYouCanDo}
+                        </p>
+                        <p>
+                          <strong className="text-teal-800">Insights & outputs: </strong>
+                          {sec.outputs}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Visual Preview Column */}
+                    <div
+                      className={`lg:col-span-6 ${
+                        isReversed ? 'lg:order-1' : 'lg:order-2'
+                      }`}
+                    >
+                      <SectionVisualPreview type={sec.previewType} />
+                    </div>
+                  </div>
                 );
               })}
             </div>
 
-            {/* Active Step Glassmorphic Card */}
-            <div className="relative mt-6 grid grid-cols-1 gap-6 rounded-2xl border border-emerald-400/20 bg-white/[0.04] p-6 backdrop-blur-xl lg:grid-cols-12">
-              {/* Left Summary Column */}
-              <div className="flex flex-col justify-between space-y-4 lg:col-span-5">
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15">
-                      <StepIcon className="h-5 w-5 text-emerald-300" />
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                        Step {current.stepNum} of {WALKTHROUGH_STEPS.length} • {current.badge}
-                      </span>
-                      <h3 className="text-lg font-bold text-white">{current.title}</h3>
-                    </div>
-                  </div>
-                  <p className="mt-4 text-sm leading-relaxed text-emerald-100/85">
-                    {current.whatItDoes}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleOpenCurrentTab}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400/20 px-4 py-2 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/40 transition hover:bg-emerald-400/30 hover:text-white"
-                  >
-                    <span>Open {current.tabLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Technical Breakdown Grid */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7">
-                <div className="rounded-xl border border-emerald-500/20 bg-[#05120d]/80 p-4">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                    <MousePointerClick className="h-3.5 w-3.5" />
-                    <span>How to Interact</span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-emerald-100/80">
-                    {current.howToInteract}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-emerald-500/20 bg-[#05120d]/80 p-4">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                    <FileInput className="h-3.5 w-3.5" />
-                    <span>Input Required</span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-emerald-100/80">
-                    {current.inputRequired}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-emerald-500/20 bg-[#05120d]/80 p-4">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-                    <BarChart3 className="h-3.5 w-3.5" />
-                    <span>Output & Insight</span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-emerald-100/80">
-                    {current.outputInsight}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Step Navigation Bar */}
-            <div className="relative mt-5 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setActiveStep((s) => Math.max(0, s - 1))}
-                disabled={activeStep === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-white/5 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition hover:bg-white/10 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                <span>Previous</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                {WALKTHROUGH_STEPS.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-label={`Go to step ${s.stepNum}`}
-                    onClick={() => setActiveStep(idx)}
-                    className={`h-2 rounded-full transition-all ${
-                      idx === activeStep
-                        ? 'w-7 bg-emerald-400'
-                        : 'w-2 bg-emerald-500/30 hover:bg-emerald-400/60'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveStep((s) => Math.min(WALKTHROUGH_STEPS.length - 1, s + 1))
-                }
-                disabled={activeStep === WALKTHROUGH_STEPS.length - 1}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-white/5 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition hover:bg-white/10 disabled:opacity-40"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
+            {/* Subtle Research Prototype Disclaimer */}
+            <div className="mt-10 flex items-start gap-2.5 border-t border-emerald-900/10 pt-6 text-xs text-slate-500">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <p>
+                <strong className="text-slate-700">Research Prototype Notice:</strong>{' '}
+                VanDrishti is a functional geospatial AI research prototype built for
+                demonstration and evaluation, not a final production-ready system. All
+                satellite-derived detections represent candidate disturbances requiring
+                human analyst and field-officer verification.
+              </p>
             </div>
           </section>
         </main>

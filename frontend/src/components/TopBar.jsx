@@ -9,6 +9,7 @@ import {
   History,
   Satellite,
   ShieldAlert,
+  HelpCircle,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -24,6 +25,7 @@ export default function TopBar({
   activeTab,
   setActiveTab,
   onShowCover,
+  onStartTour,
   aois,
   selectedAoiId,
   setSelectedAoiId,
@@ -89,7 +91,10 @@ export default function TopBar({
 
         {/* AOI Selector & Status */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-xs">
+          <div
+            data-tour="aoi-selector"
+            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-xs"
+          >
             <Satellite className="h-3.5 w-3.5 text-emerald-600" />
             <select
               value={selectedAoiId || ''}
@@ -117,6 +122,17 @@ export default function TopBar({
             <span>{isLive ? 'LIVE SATELLITE DATA' : 'DEMO MODE'}</span>
             <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
           </div>
+
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={onStartTour}
+              title="Take Platform Tour"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-700 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
     </header>

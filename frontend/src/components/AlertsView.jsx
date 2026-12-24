@@ -23,7 +23,10 @@ export default function AlertsView({ alerts, onSelectAlert }) {
   return (
     <div className="space-y-4">
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-xs">
+      <div
+        data-tour="alerts-filter"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-900/10 bg-white/95 p-4 shadow-xs"
+      >
         <div className="flex items-center gap-2">
           <BellRing className="h-4 w-4 text-emerald-600" />
           <h2 className="text-sm font-bold text-slate-900">
@@ -72,7 +75,10 @@ export default function AlertsView({ alerts, onSelectAlert }) {
       </div>
 
       {/* Alert Cards */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        data-tour="alerts-grid"
+        className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+      >
         {filtered.map((a) => (
           <div
             key={a.id}

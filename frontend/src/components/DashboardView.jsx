@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Play,
+  HelpCircle,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -41,6 +42,7 @@ export default function DashboardView({
   summary,
   onSelectAlert,
   onNavigate,
+  onStartTour,
   loading,
 }) {
   if (loading || !summary) {
@@ -59,6 +61,7 @@ export default function DashboardView({
 
   const cards = [
     {
+      tourId: 'kpi-monitored',
       label: 'Monitored Forest Area',
       value: `${kpis.monitored_forest_ha.toLocaleString()} ha`,
       sub: `${kpis.monitored_aois} Active AOIs (India)`,
@@ -67,6 +70,7 @@ export default function DashboardView({
       iconBg: 'bg-emerald-50 border-emerald-200/70',
     },
     {
+      tourId: 'kpi-alerts',
       label: 'Candidate Alerts',
       value: kpis.candidate_alerts,
       sub: `${kpis.pending_review} pending human review`,
@@ -75,6 +79,7 @@ export default function DashboardView({
       iconBg: 'bg-amber-50 border-amber-200/70',
     },
     {
+      tourId: 'kpi-area',
       label: 'Est. Affected Area',
       value: `${kpis.estimated_affected_ha.toFixed(2)} ha`,
       sub: 'Vectorized Sentinel-2 L2A patches',
@@ -83,6 +88,7 @@ export default function DashboardView({
       iconBg: 'bg-cyan-50 border-cyan-200/70',
     },
     {
+      tourId: 'kpi-anomalies',
       label: 'High-Priority Anomalies',
       value: kpis.high_priority_anomalies,
       sub: 'Isolation Forest + LOF ranked',
@@ -110,7 +116,17 @@ export default function DashboardView({
             All detections are candidate disturbances generated from multi-band Sentinel-2 L2A rasters ({processing_status.data_source}) and require analyst verification.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/25 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>Take Dashboard Tour</span>
+            </button>
+          )}
           <button
             onClick={() => onNavigate('map')}
             className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-emerald-300 hover:text-emerald-700"
@@ -134,6 +150,7 @@ export default function DashboardView({
           return (
             <div
               key={c.label}
+              data-tour={c.tourId}
               className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs backdrop-blur-md transition hover:border-emerald-600/30 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
@@ -152,7 +169,7 @@ export default function DashboardView({
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div data-tour="charts-section" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs">
           <h3 className="text-sm font-semibold text-slate-900">
             Forest DNA — Spatial Signature Distribution
@@ -244,7 +261,10 @@ export default function DashboardView({
       </div>
 
       {/* Recent Detections Table */}
-      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs">
+      <div
+        data-tour="recent-detections"
+        className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs"
+      >
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">

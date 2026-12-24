@@ -3,6 +3,7 @@ import { api } from './api/client';
 import TopBar from './components/TopBar';
 import CoverPage from './components/CoverPage';
 import DashboardView from './components/DashboardView';
+import DashboardTour, { getTourStorageKey } from './components/DashboardTour';
 import GeospatialMapView from './components/GeospatialMapView';
 import ChangeDetectionView from './components/ChangeDetectionView';
 import ForestDnaView from './components/ForestDnaView';
@@ -22,6 +23,7 @@ export default function App() {
   const [dataSource, setDataSource] = useState(null);
   const [monitoringStatus, setMonitoringStatus] = useState(null);
   const [selectedAlertId, setSelectedAlertId] = useState(null);
+  const [tourOpen, setTourOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -55,6 +57,20 @@ export default function App() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  useEffect(() => {
+    if (!showCover && !loading && summary) {
+      try {
+        if (!localStorage.getItem(getTourStorageKey(activeTab))) {
+          setTourOpen(true);
+        } else {
+          setTourOpen(false);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [showCover, activeTab, loading, summary]);
 
   const selectedAoi = aois.find((a) => a.id === selectedAoiId) || aois[0] || null;
   const latestRunForAoi =
@@ -91,6 +107,7 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onShowCover={() => setShowCover(true)}
+        onStartTour={() => setTourOpen(true)}
         aois={aois}
         selectedAoiId={selectedAoiId}
         setSelectedAoiId={setSelectedAoiId}
@@ -112,6 +129,7 @@ export default function App() {
             loading={loading}
             onSelectAlert={(id) => setSelectedAlertId(id)}
             onNavigate={setActiveTab}
+            onStartTour={() => setTourOpen(true)}
           />
         )}
 
@@ -164,6 +182,12 @@ export default function App() {
         alertId={selectedAlertId}
         onClose={() => setSelectedAlertId(null)}
         onUpdated={() => loadAll()}
+      />
+
+      <DashboardTour
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        activeTab={activeTab}
       />
     </div>
   );

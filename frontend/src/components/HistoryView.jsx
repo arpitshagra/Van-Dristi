@@ -37,7 +37,10 @@ export default function HistoryView({ runs, selectedAoiId }) {
   return (
     <div className="space-y-6">
       {/* Timeline Chart */}
-      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs">
+      <div
+        data-tour="history-chart"
+        className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs"
+      >
         <div className="flex items-center gap-2">
           <History className="h-4 w-4 text-emerald-600" />
           <h2 className="text-sm font-bold text-slate-900">
@@ -83,7 +86,10 @@ export default function HistoryView({ runs, selectedAoiId }) {
       </div>
 
       {/* Period Comparison */}
-      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs space-y-4">
+      <div
+        data-tour="history-compare"
+        className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs space-y-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <GitCompare className="h-4 w-4 text-emerald-600" />

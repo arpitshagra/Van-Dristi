@@ -26,7 +26,7 @@ export default function ForestDnaView({ alerts, onSelectAlert }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div data-tour="dna-charts" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Anomaly Hunter Scatter */}
         <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs">
           <div className="flex items-center gap-2">
@@ -120,7 +120,10 @@ export default function ForestDnaView({ alerts, onSelectAlert }) {
       </div>
 
       {/* Full Forest DNA Feature Table */}
-      <div className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs">
+      <div
+        data-tour="dna-table"
+        className="rounded-2xl border border-emerald-900/10 bg-white/95 p-5 shadow-xs"
+      >
         <h3 className="text-sm font-semibold text-slate-900">
           Extracted Forest DNA Feature Matrix
         </h3>
