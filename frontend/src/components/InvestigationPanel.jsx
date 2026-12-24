@@ -7,7 +7,7 @@ import {
   CheckCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveEvidenceUrl } from '../api/client';
 
 const STATUS_OPTIONS = [
   { value: 'CANDIDATE_PENDING_REVIEW', label: 'Candidate — Pending Review' },
@@ -138,9 +138,9 @@ export default function InvestigationPanel({ alertId, onClose, onUpdated }) {
                 </h4>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {[
-                    { label: `Before (${alert.t1_date})`, src: alert.evidence?.t1_rgb },
-                    { label: `After (${alert.t2_date})`, src: alert.evidence?.t2_rgb },
-                    { label: 'ΔNDVI Change Heatmap', src: alert.evidence?.ndvi_diff },
+                    { label: `Before (${alert.t1_date})`, src: resolveEvidenceUrl(alert.evidence?.t1_rgb) },
+                    { label: `After (${alert.t2_date})`, src: resolveEvidenceUrl(alert.evidence?.t2_rgb) },
+                    { label: 'ΔNDVI Change Heatmap', src: resolveEvidenceUrl(alert.evidence?.ndvi_diff) },
                   ].map((img) => (
                     <div
                       key={img.label}

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: vandrishti
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ENABLE_LIVE_STAC
+        value: "true"
+      - key: STAC_API_URL
+        value: https://earth-search.aws.element84.com/v1
+      - key: STAC_COLLECTION
+        value: sentinel-2-l2a
+      - key: MAX_CLOUD_COVER
+        value: "20"
+      - key: TARGET_RESOLUTION
+        value: "10"
+      - key: VANDRISHTI_SECRET_KEY
+        generateValue: true

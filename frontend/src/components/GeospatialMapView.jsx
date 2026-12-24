@@ -22,7 +22,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveEvidenceUrl } from '../api/client';
 
 const PRIO_COLORS = {
   CRITICAL: '#e11d48',
@@ -372,14 +372,14 @@ export default function GeospatialMapView({
           {/* Raster Overlays */}
           {showNdviOverlay && evidence?.ndvi_diff && evidence?.bounds && (
             <ImageOverlay
-              url={evidence.ndvi_diff}
+              url={resolveEvidenceUrl(evidence.ndvi_diff)}
               bounds={evidence.bounds}
               opacity={0.72}
             />
           )}
           {showMaskOverlay && evidence?.change_mask && evidence?.bounds && (
             <ImageOverlay
-              url={evidence.change_mask}
+              url={resolveEvidenceUrl(evidence.change_mask)}
               bounds={evidence.bounds}
               opacity={0.78}
             />

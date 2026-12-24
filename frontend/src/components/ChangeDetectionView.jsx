@@ -8,7 +8,7 @@ import {
   Loader2,
   Search,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveEvidenceUrl } from '../api/client';
 
 export default function ChangeDetectionView({
   aois,
@@ -432,10 +432,10 @@ export default function ChangeDetectionView({
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { label: `T1 RGB (${result.run.t1_date})`, src: result.run.evidence.t1_rgb },
-                { label: `T2 RGB (${result.run.t2_date})`, src: result.run.evidence.t2_rgb },
-                { label: 'ΔNDVI Heatmap', src: result.run.evidence.ndvi_diff },
-                { label: 'Change Mask', src: result.run.evidence.change_mask },
+                { label: `T1 RGB (${result.run.t1_date})`, src: resolveEvidenceUrl(result.run.evidence.t1_rgb) },
+                { label: `T2 RGB (${result.run.t2_date})`, src: resolveEvidenceUrl(result.run.evidence.t2_rgb) },
+                { label: 'ΔNDVI Heatmap', src: resolveEvidenceUrl(result.run.evidence.ndvi_diff) },
+                { label: 'Change Mask', src: resolveEvidenceUrl(result.run.evidence.change_mask) },
               ].map((img) => (
                 <div
                   key={img.label}
